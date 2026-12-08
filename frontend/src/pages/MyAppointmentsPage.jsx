@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { cancelAppointment, getMyAppointments } from '../api';
 import AppointmentCard from '../components/AppointmentCard';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ export default function MyAppointmentsPage() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const [statusFilter, setStatusFilter] = useState('All');
   const [visitTypeFilter, setVisitTypeFilter] = useState('All');
@@ -44,6 +45,7 @@ export default function MyAppointmentsPage() {
   }, [token, logout, navigate]);
 
   const handleCancel = async (appointmentNo) => {
+    setActionError('');
     const target = appointments.find((a) => a.appointmentNo === appointmentNo);
     if (!target) return;
 
@@ -60,10 +62,10 @@ export default function MyAppointmentsPage() {
           prev.map((a) => (a._id === target._id ? data.appointment : a))
         );
       } else {
-        setError(data.message || 'Failed to cancel appointment');
+        setActionError(data.message || 'Failed to cancel appointment');
       }
     } catch (err) {
-      setError('Failed to cancel appointment');
+      setActionError('Failed to cancel appointment');
     }
   };
 
@@ -91,39 +93,54 @@ export default function MyAppointmentsPage() {
 
   return (
     <div className="page-container">
-      <h2>My Appointments</h2>
-
-      <div className="filters-bar">
-        <div className="filter-group">
-          <label>Status:</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All</option>
-            <option value="booked">booked</option>
-            <option value="checked-in">checked-in</option>
-            <option value="in-consultation">in-consultation</option>
-            <option value="completed">completed</option>
-            <option value="cancelled">cancelled</option>
-          </select>
+      <div className="section-header">
+        <div>
+          <p className="eyebrow">Patient Portal</p>
+          <h2>My Appointments</h2>
         </div>
+        <Link to="/book" className="btn-primary btn-inline">
+          + Book Appointment
+        </Link>
+      </div>
 
-        <div className="filter-group">
-          <label>Visit Type:</label>
-          <select
-            value={visitTypeFilter}
-            onChange={(e) => setVisitTypeFilter(e.target.value)}
-          >
-            <option value="All">All</option>
-            <option value="in-person">in-person</option>
-            <option value="video">video</option>
-          </select>
+      {actionError && <p className="error-msg">{actionError}</p>}
+
+      <div className="toolbar">
+        <div className="filters-bar" style={{ margin: 0 }}>
+          <div className="filter-group">
+            <label>Status:</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="All">All</option>
+              <option value="booked">booked</option>
+              <option value="checked-in">checked-in</option>
+              <option value="in-consultation">in-consultation</option>
+              <option value="completed">completed</option>
+              <option value="cancelled">cancelled</option>
+            </select>
+          </div>
+
+          <div className="filter-group">
+            <label>Visit Type:</label>
+            <select
+              value={visitTypeFilter}
+              onChange={(e) => setVisitTypeFilter(e.target.value)}
+            >
+              <option value="All">All</option>
+              <option value="in-person">in-person</option>
+              <option value="video">video</option>
+            </select>
+          </div>
         </div>
+        <span className="muted-text">
+          Showing {filteredAppointments.length} of {appointments.length}
+        </span>
       </div>
 
       {filteredAppointments.length === 0 ? (
-        <p>No appointments found.</p>
+        <div className="empty-box">No appointments match the selected filters.</div>
       ) : (
         <div className="cards-grid">
           {filteredAppointments.map((appt) => (

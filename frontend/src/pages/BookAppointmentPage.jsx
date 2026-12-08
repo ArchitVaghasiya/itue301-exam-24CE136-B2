@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { bookAppointment, getDoctors } from '../api';
 import { useAuth } from '../context/AuthContext';
 
@@ -103,9 +103,10 @@ export default function BookAppointmentPage() {
 
         {error && <p className="error-msg">{error}</p>}
         {bookedNo && (
-          <p className="success-msg">
-            Appointment confirmed! Your Appointment No: <strong>{bookedNo}</strong>
-          </p>
+          <div className="success-msg">
+            Appointment confirmed! Your Appointment No: <strong>{bookedNo}</strong>{' '}
+            — <Link to="/my-appointments">View My Appointments</Link>
+          </div>
         )}
 
         <form onSubmit={handleSubmit}>
@@ -129,6 +130,7 @@ export default function BookAppointmentPage() {
             <label>Date</label>
             <input
               type="date"
+              min={new Date().toISOString().slice(0, 10)}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required

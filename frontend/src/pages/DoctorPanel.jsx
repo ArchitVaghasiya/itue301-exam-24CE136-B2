@@ -165,7 +165,11 @@ export default function DoctorPanel() {
           <div className="hero-actions">
             <button
               type="button"
-              className={doctor.isAvailable ? 'btn-danger' : 'btn-primary btn-inline'}
+              className={
+                doctor.isAvailable
+                  ? 'btn-danger btn-inline'
+                  : 'btn-primary btn-inline'
+              }
               onClick={handleToggleAvailability}
               disabled={toggling}
             >
