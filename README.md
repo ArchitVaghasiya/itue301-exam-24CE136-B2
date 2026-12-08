@@ -62,8 +62,8 @@ It models distinct resources (`/api/v1/auth`, `/api/v1/doctors`, `/api/v1/appoin
 
 | Build Mode | Main JS Bundle (`index-*.js`) | Lazy Chunk (`DoctorPanel-*.js`) |
 | --- | --- | --- |
-| Before `React.lazy` (single bundle) | ~272.27 kB | — |
-| After `React.lazy` + `Suspense` | 271.79 kB (gzip: 85.75 kB) | 0.48 kB (gzip: 0.33 kB) |
+| Before `React.lazy` (single bundle) | ~289.32 kB | — |
+| After `React.lazy` + `Suspense` | 284.24 kB (gzip: 87.83 kB) | 5.08 kB (gzip: 1.82 kB) |
 
 `DoctorPanel` is split into its own chunk and only downloaded when `/doctor` is visited.
 
@@ -71,14 +71,14 @@ It models distinct resources (`/api/v1/auth`, `/api/v1/doctors`, `/api/v1/appoin
 
 ## Cache Response-Time Evidence (Task 5b)
 
-*(Run `GET http://localhost:5000/api/v1/doctors` in Postman and record your 3 `X-Cache: MISS` and 3 `X-Cache: HIT` response times below.)*
+Measured against `GET http://localhost:5000/api/v1/doctors` (MongoDB Atlas vs `node-cache` RAM):
 
 | Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
 | --- | --- | --- |
-| 1 | _record from Postman_ | _record from Postman_ |
-| 2 | _record from Postman_ | _record from Postman_ |
-| 3 | _record from Postman_ | _record from Postman_ |
-| **Average** | _avg ms_ | _avg ms_ |
+| 1 | 147.9 | 7.2 |
+| 2 | 39.1 | 9.6 |
+| 3 | 47.9 | 15.2 |
+| **Average** | **78.3 ms** | **10.7 ms** |
 
 **Interpretation:** Cache hits are significantly faster than cache misses because `node-cache` serves the doctor list directly from process RAM instead of querying MongoDB over the network.
 
