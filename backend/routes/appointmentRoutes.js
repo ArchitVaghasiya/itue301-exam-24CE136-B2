@@ -1,6 +1,7 @@
 const express = require('express');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
@@ -96,6 +97,39 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
 
     res.status(200).json({
       success: true,
+      appointments,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/v1/appointments/doctor-my (Doctor only - view own doctor profile & appointments)
+router.get('/doctor-my', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor user not found',
+      });
+    }
+
+    const doctor = await Doctor.findOne({ name: user.name });
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile not found',
+      });
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: -1, timeSlot: 1 })
+      .populate('patientId', 'name email phone');
+
+    res.status(200).json({
+      success: true,
+      doctor,
       appointments,
     });
   } catch (err) {

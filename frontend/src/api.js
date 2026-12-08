@@ -92,3 +92,35 @@ export async function getHospitalRevenue(token) {
   const data = await res.json();
   return { status: res.status, ok: res.ok, data };
 }
+
+export async function getMyDoctorDashboard(token) {
+  const res = await fetch(`${BASE_URL}/api/v1/appointments/doctor-my`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}
+
+export async function toggleDoctorAvailability(doctorId, token) {
+  const res = await fetch(`${BASE_URL}/api/v1/doctors/${doctorId}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}
+
+export async function advanceAppointmentStatus(appointmentId, token) {
+  const res = await fetch(`${BASE_URL}/api/v1/appointments/${appointmentId}/status`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}
