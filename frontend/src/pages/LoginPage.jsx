@@ -3,11 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { loginUser, registerUser } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\d{10}$/;
+const STRONG_PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -20,11 +25,40 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
     setMessage('');
+
+    if (isRegister) {
+      if (name.trim().length < 2) {
+        setError('Name must be at least 2 characters.');
+        return;
+      }
+      if (!EMAIL_REGEX.test(email.trim())) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+      if (!PHONE_REGEX.test(phone.trim())) {
+        setError('Phone number must be exactly 10 digits.');
+        return;
+      }
+      if (!STRONG_PASSWORD_REGEX.test(password)) {
+        setError('Password must be at least 8 characters with 1 letter and 1 number.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
       if (isRegister) {
-        const { ok, data } = await registerUser({ name, email, password, phone });
+        const { ok, data } = await registerUser({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          phone: phone.trim(),
+        });
         if (!ok) {
           setError(data.message || 'Registration failed');
         } else if (data.token && data.user) {
@@ -34,9 +68,10 @@ export default function LoginPage() {
           setMessage('Registration successful! Please log in.');
           setIsRegister(false);
           setPassword('');
+          setConfirmPassword('');
         }
       } else {
-        const { ok, data } = await loginUser({ email, password });
+        const { ok, data } = await loginUser({ email: email.trim(), password });
         if (!ok) {
           setError(data.message || 'Login failed');
         } else {
@@ -74,6 +109,7 @@ export default function LoginPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  placeholder="Archit Vaghasiya"
                   required
                 />
               </div>
@@ -84,6 +120,7 @@ export default function LoginPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9876543210"
+                  maxLength={10}
                   required
                 />
               </div>
@@ -108,7 +145,24 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+            {isRegister && (
+              <span className="muted-text" style={{ fontSize: '0.78rem' }}>
+                Min 8 characters, with at least 1 letter and 1 number
+              </span>
+            )}
           </div>
+
+          {isRegister && (
+            <div className="form-group">
+              <label>Confirm Password</label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+            </div>
+          )}
 
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
@@ -124,6 +178,7 @@ export default function LoginPage() {
               setIsRegister(!isRegister);
               setError('');
               setMessage('');
+              setConfirmPassword('');
             }}
           >
             {isRegister ? 'Login here' : 'Register here'}
