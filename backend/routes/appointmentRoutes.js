@@ -103,6 +103,23 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   }
 });
 
+// GET /api/v1/appointments/doctor/:doctorId (Admin only - view a doctor's appointments & time slots)
+router.get('/doctor/:doctorId', authGuard, authorize('admin'), async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find({ doctorId: req.params.doctorId })
+      .sort({ date: -1, timeSlot: 1 })
+      .populate('patientId', 'name email phone')
+      .populate('doctorId', 'name specialization');
+
+    res.status(200).json({
+      success: true,
+      appointments,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // PATCH /api/v1/appointments/:id/cancel (Owner only)
 router.patch('/:id/cancel', authGuard, async (req, res, next) => {
   try {

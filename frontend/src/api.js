@@ -59,3 +59,26 @@ export async function cancelAppointment(id, token) {
   const data = await res.json();
   return { status: res.status, ok: res.ok, data };
 }
+
+export async function createDoctor(doctorData, token) {
+  const res = await fetch(`${BASE_URL}/api/v1/doctors`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(doctorData),
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}
+
+export async function getDoctorAppointments(doctorId, token) {
+  const res = await fetch(`${BASE_URL}/api/v1/appointments/doctor/${doctorId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}

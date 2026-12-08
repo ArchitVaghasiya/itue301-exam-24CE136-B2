@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import AdminPanel from './pages/AdminPanel';
 import './App.css';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
@@ -38,6 +39,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <DoctorPanel />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <AdminPanel />
                 </ProtectedRoute>
               }
             />

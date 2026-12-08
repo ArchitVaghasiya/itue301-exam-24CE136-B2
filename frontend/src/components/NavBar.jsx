@@ -24,6 +24,7 @@ export default function NavBar() {
           </>
         )}
         {token && role === 'doctor' && <Link to="/doctor">Doctor Panel</Link>}
+        {token && role === 'admin' && <Link to="/admin">Admin Panel</Link>}
         {token && (
           <div className="nav-user">
             <span>{user?.name} ({role})</span>
