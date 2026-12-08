@@ -103,6 +103,41 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   }
 });
 
+// GET /api/v1/appointments/revenue (Admin only - total hospital revenue & per-doctor fee sum)
+router.get('/revenue', authGuard, authorize('admin'), async (req, res, next) => {
+  try {
+    const doctors = await Doctor.find().lean();
+    const appointments = await Appointment.find({ status: { $ne: 'cancelled' } }).lean();
+
+    const doctorRevenues = doctors.map((doc) => {
+      const docAppts = appointments.filter(
+        (a) => a.doctorId.toString() === doc._id.toString()
+      );
+      const totalFee = docAppts.reduce((sum, a) => sum + (a.fee || 0), 0);
+      return {
+        doctorId: doc._id,
+        name: doc.name,
+        specialization: doc.specialization,
+        appointmentCount: docAppts.length,
+        totalFee,
+      };
+    });
+
+    const totalHospitalRevenue = doctorRevenues.reduce(
+      (sum, d) => sum + d.totalFee,
+      0
+    );
+
+    res.status(200).json({
+      success: true,
+      totalHospitalRevenue,
+      doctorRevenues,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/v1/appointments/doctor/:doctorId (Admin only - view a doctor's appointments & time slots)
 router.get('/doctor/:doctorId', authGuard, authorize('admin'), async (req, res, next) => {
   try {

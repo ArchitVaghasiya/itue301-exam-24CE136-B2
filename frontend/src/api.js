@@ -82,3 +82,13 @@ export async function getDoctorAppointments(doctorId, token) {
   const data = await res.json();
   return { status: res.status, ok: res.ok, data };
 }
+
+export async function getHospitalRevenue(token) {
+  const res = await fetch(`${BASE_URL}/api/v1/appointments/revenue`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, ok: res.ok, data };
+}

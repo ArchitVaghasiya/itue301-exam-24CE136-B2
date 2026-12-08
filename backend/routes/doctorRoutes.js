@@ -1,5 +1,7 @@
 const express = require('express');
+const bcrypt = require('bcrypt');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const cache = require('../utils/cache');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
@@ -32,10 +34,27 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// POST /api/v1/doctors (Admin only - adds new doctor & invalidates cache)
+// POST /api/v1/doctors (Admin only - adds new doctor + login credentials & invalidates cache)
 router.post('/', authGuard, authorize('admin'), async (req, res, next) => {
   try {
-    const { name, specialization, consultationFee, isAvailable } = req.body;
+    const { name, specialization, consultationFee, isAvailable, email, password, phone } = req.body;
+
+    if (email && password) {
+      if (password.length < 6) {
+        return res.status(400).json({
+          success: false,
+          message: 'Doctor password must be at least 6 characters',
+        });
+      }
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await User.create({
+        name,
+        email,
+        password: hashedPassword,
+        phone: phone || '9876543210',
+        role: 'doctor',
+      });
+    }
 
     const doctor = await Doctor.create({
       name,
