@@ -19,6 +19,7 @@ export default function NavBar() {
         {!token && <Link to="/">Login</Link>}
         {token && role === 'patient' && (
           <>
+            <Link to="/dashboard">Dashboard</Link>
             <Link to="/book">Book Appointment</Link>
             <Link to="/my-appointments">My Appointments</Link>
           </>

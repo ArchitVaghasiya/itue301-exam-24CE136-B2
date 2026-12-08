@@ -28,8 +28,15 @@ router.post('/register', async (req, res, next) => {
       role: 'patient',
     });
 
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+
     res.status(201).json({
       success: true,
+      token,
       user: {
         id: user._id,
         name: user.name,

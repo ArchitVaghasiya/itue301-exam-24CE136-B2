@@ -6,6 +6,7 @@ import BookAppointmentPage from './pages/BookAppointmentPage';
 import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
 import AdminPanel from './pages/AdminPanel';
+import PatientDashboard from './pages/PatientDashboard';
 import './App.css';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
@@ -18,6 +19,14 @@ export default function App() {
         <Suspense fallback={<div className="page-container">Loading doctor tools...</div>}>
           <Routes>
             <Route path="/" element={<LoginPage />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <PatientDashboard />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/book"
               element={

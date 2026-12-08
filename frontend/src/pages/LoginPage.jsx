@@ -27,6 +27,9 @@ export default function LoginPage() {
         const { ok, data } = await registerUser({ name, email, password, phone });
         if (!ok) {
           setError(data.message || 'Registration failed');
+        } else if (data.token && data.user) {
+          login(data.user, data.token);
+          navigate('/dashboard');
         } else {
           setMessage('Registration successful! Please log in.');
           setIsRegister(false);
@@ -43,7 +46,7 @@ export default function LoginPage() {
           } else if (data.user.role === 'admin') {
             navigate('/admin');
           } else {
-            navigate('/my-appointments');
+            navigate('/dashboard');
           }
         }
       }
