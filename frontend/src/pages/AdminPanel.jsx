@@ -8,6 +8,14 @@ import {
 } from '../api';
 import { useAuth } from '../context/AuthContext';
 
+const STATUS_COLORS = {
+  booked: '#2563eb',
+  'checked-in': '#0d9488',
+  'in-consultation': '#ea580c',
+  completed: '#16a34a',
+  cancelled: '#6b7280',
+};
+
 function formatDateDDMMYYYY(dateValue) {
   const d = new Date(dateValue);
   if (isNaN(d.getTime())) return String(dateValue);
@@ -136,7 +144,7 @@ export default function AdminPanel() {
       if (!ok) {
         setFormError(data.message || 'Could not add doctor');
       } else {
-        setFormMsg(`Added ${data.doctor.name} and created login (${email})!`);
+        setFormMsg(`Added ${data.doctor.name} (${email})`);
         setName('');
         setSpecialization('');
         setConsultationFee('');
@@ -152,160 +160,227 @@ export default function AdminPanel() {
     }
   };
 
+  const totalBookings = revenueData.doctorRevenues.reduce(
+    (sum, d) => sum + d.appointmentCount,
+    0
+  );
+
   return (
     <div className="page-container">
-      <h2>Admin Panel</h2>
-
-      <div className="fee-preview" style={{ marginTop: '16px', fontSize: '1.1rem' }}>
-        <strong>Total Hospital Revenue: ₹{revenueData.totalHospitalRevenue}</strong>
+      <div className="page-header">
+        <p className="eyebrow">Administration</p>
+        <h2>Admin Dashboard</h2>
+        <p className="subtitle">
+          Manage clinic doctors, inspect appointment time slots, and monitor hospital revenue.
+        </p>
       </div>
 
-      <div style={{ marginBottom: '24px' }}>
-        <h3>Revenue by Doctor</h3>
-        <div className="cards-grid" style={{ marginTop: '10px' }}>
-          {revenueData.doctorRevenues.map((doc) => (
-            <div key={doc.doctorId} className="appointment-card">
-              <div className="card-header">
-                <strong>{doc.name}</strong>
-              </div>
-              <div className="card-body">
-                <p><strong>Specialization:</strong> {doc.specialization}</p>
-                <p><strong>Appointments:</strong> {doc.appointmentCount}</p>
-                <p><strong>Total Fees:</strong> ₹{doc.totalFee}</p>
-              </div>
-            </div>
-          ))}
+      <div className="stats-grid">
+        <div className="stat-card">
+          <span className="stat-label">Total Hospital Revenue</span>
+          <strong className="stat-value">₹{revenueData.totalHospitalRevenue}</strong>
+          <span className="stat-note">Sum of all non-cancelled fees</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Registered Doctors</span>
+          <strong className="stat-value">{doctors.length}</strong>
+          <span className="stat-note">
+            {doctors.filter((d) => d.isAvailable).length} currently available
+          </span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">Active Appointments</span>
+          <strong className="stat-value">{totalBookings}</strong>
+          <span className="stat-note">Across all departments</span>
         </div>
       </div>
 
-      <div className="form-card" style={{ margin: '20px 0' }}>
-        <h3>Add New Doctor & Set Login Credentials</h3>
-        {formError && <p className="error-msg">{formError}</p>}
-        {formMsg && <p className="success-msg">{formMsg}</p>}
+      <div className="admin-grid">
+        <div className="panel-card">
+          <h3>Add New Doctor</h3>
+          {formError && <p className="error-msg">{formError}</p>}
+          {formMsg && <p className="success-msg">{formMsg}</p>}
 
-        <form onSubmit={handleAddDoctor}>
-          <div className="form-group">
-            <label>Doctor Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Dr. Amit Verma"
-              required
-            />
+          <form onSubmit={handleAddDoctor}>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Doctor Name</label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Dr. Amit Verma"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Specialization</label>
+                <input
+                  type="text"
+                  value={specialization}
+                  onChange={(e) => setSpecialization(e.target.value)}
+                  placeholder="Neurology"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Fee (₹100 – ₹5000)</label>
+                <input
+                  type="number"
+                  min="100"
+                  max="5000"
+                  value={consultationFee}
+                  onChange={(e) => setConsultationFee(e.target.value)}
+                  placeholder="500"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Phone (10 digits)</label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9876543210"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Login Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="amit@medislot.com"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Password (min 6)</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={6}
+                  placeholder="••••••"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="checkbox-row">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={isAvailable}
+                  onChange={(e) => setIsAvailable(e.target.checked)}
+                />
+                <span>Available for booking</span>
+              </label>
+            </div>
+
+            <button type="submit" className="btn-primary">
+              Create Doctor Account
+            </button>
+          </form>
+        </div>
+
+        <div className="panel-card">
+          <h3>Revenue by Doctor</h3>
+          <div className="table-wrap">
+            <table className="clean-table">
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th>Department</th>
+                  <th>Bookings</th>
+                  <th className="text-right">Total Fees</th>
+                </tr>
+              </thead>
+              <tbody>
+                {revenueData.doctorRevenues.map((doc) => (
+                  <tr key={doc.doctorId}>
+                    <td><strong>{doc.name}</strong></td>
+                    <td className="muted-text">{doc.specialization}</td>
+                    <td>{doc.appointmentCount}</td>
+                    <td className="text-right"><strong>₹{doc.totalFee}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-
-          <div className="form-group">
-            <label>Specialization</label>
-            <input
-              type="text"
-              value={specialization}
-              onChange={(e) => setSpecialization(e.target.value)}
-              placeholder="Neurology"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Consultation Fee (₹100 - ₹5000)</label>
-            <input
-              type="number"
-              min="100"
-              max="5000"
-              value={consultationFee}
-              onChange={(e) => setConsultationFee(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Doctor Login Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="amit@medislot.com"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Doctor Password (min 6 chars)</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={6}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Phone (10 digits)</label>
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="9876543210"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>
-              <input
-                type="checkbox"
-                checked={isAvailable}
-                onChange={(e) => setIsAvailable(e.target.checked)}
-                style={{ marginRight: '8px' }}
-              />
-              Available for booking
-            </label>
-          </div>
-
-          <button type="submit" className="btn-primary">
-            Add Doctor
-          </button>
-        </form>
+        </div>
       </div>
 
-      <div style={{ marginTop: '30px' }}>
-        <h3>Doctor Appointments & Time Slots</h3>
-        <div className="filter-group" style={{ margin: '12px 0 18px' }}>
-          <label>Select Doctor:</label>
-          <select
-            value={selectedDoctorId}
-            onChange={(e) => setSelectedDoctorId(e.target.value)}
-          >
-            {doctors.map((doc) => (
-              <option key={doc._id} value={doc._id}>
-                {doc.name} ({doc.specialization}) - ₹{doc.consultationFee}
-              </option>
-            ))}
-          </select>
+      <div className="section-block" style={{ marginTop: '28px' }}>
+        <div className="section-header">
+          <div>
+            <h3>Doctor Appointments & Time Slots</h3>
+            <p className="muted-text">Select a doctor to inspect booked slots</p>
+          </div>
+          <div className="filter-group">
+            <label>Doctor:</label>
+            <select
+              value={selectedDoctorId}
+              onChange={(e) => setSelectedDoctorId(e.target.value)}
+            >
+              {doctors.map((doc) => (
+                <option key={doc._id} value={doc._id}>
+                  {doc.name} ({doc.specialization})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {loadingAppts ? (
           <p className="loading-text">Loading doctor appointments...</p>
         ) : appointments.length === 0 ? (
-          <p>No appointments booked for this doctor yet.</p>
+          <div className="empty-box">No appointments booked for this doctor yet.</div>
         ) : (
           <div className="cards-grid">
             {appointments.map((appt) => (
               <div key={appt._id} className="appointment-card">
                 <div className="card-header">
                   <strong>{appt.appointmentNo}</strong>
-                  <span className="status-pill" style={{ backgroundColor: '#1e293b', color: '#fff' }}>
-                    {appt.status}
-                  </span>
+                  <div className="card-badges">
+                    {appt.visitType === 'video' && <span className="video-tag">VIDEO</span>}
+                    <span
+                      className="status-pill"
+                      style={{
+                        backgroundColor: STATUS_COLORS[appt.status] || '#6b7280',
+                        color: '#fff',
+                      }}
+                    >
+                      {appt.status}
+                    </span>
+                  </div>
                 </div>
                 <div className="card-body">
-                  <p><strong>Patient:</strong> {appt.patientId?.name || 'Patient'}</p>
-                  <p><strong>Phone:</strong> {appt.patientId?.phone || '-'}</p>
-                  <p><strong>Date:</strong> {formatDateDDMMYYYY(appt.date)}</p>
-                  <p><strong>Time Slot:</strong> {appt.timeSlot}</p>
-                  <p><strong>Visit Type:</strong> {appt.visitType}</p>
-                  <p><strong>Fee:</strong> ₹{appt.fee}</p>
+                  <p>
+                    <span className="muted-label">Patient</span>{' '}
+                    {appt.patientId?.name || 'Patient'}
+                  </p>
+                  <p>
+                    <span className="muted-label">Phone</span>{' '}
+                    {appt.patientId?.phone || '-'}
+                  </p>
+                  <p>
+                    <span className="muted-label">Date</span>{' '}
+                    {formatDateDDMMYYYY(appt.date)}
+                  </p>
+                  <p>
+                    <span className="muted-label">Time Slot</span> {appt.timeSlot}
+                  </p>
+                  <p>
+                    <span className="muted-label">Fee</span> ₹{appt.fee}
+                  </p>
                 </div>
               </div>
             ))}
